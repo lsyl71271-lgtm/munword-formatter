@@ -28,6 +28,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { unzipSync } from "fflate";
 import { Cdp, PAGE_STATE } from "./cdp.mjs";
+import { KEY_SINCE_VERSION_CODE } from "../build-apk.mjs";
 
 const [apk, reference, out] = process.argv.slice(2).map((p) => path.resolve(p));
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
@@ -638,12 +639,18 @@ async function main() {
   if (PREVIOUS_APK && existsSync(PREVIOUS_APK)) {
     adb(["install", PREVIOUS_APK]);
     report.previous = { versionCode: Number(/versionCode=(\d+)/.exec(shell(`dumpsys package ${PACKAGE}`))?.[1]) };
+    // Signed with the retired key: Android refuses the update, so users uninstall it first, as here.
+    if (report.previous.versionCode < KEY_SINCE_VERSION_CODE) {
+      adb(["uninstall", PACKAGE]);
+      report.previous.retiredKey = true;
+      step("the APK released before is signed with the retired key: uninstalled first, as users must", { from: report.previous.versionCode, keySince: KEY_SINCE_VERSION_CODE });
+    }
   }
   adb(["install", "-r", apk]);
   const installed = shell(`dumpsys package ${PACKAGE}`);
   report.installed = { versionName: /versionName=(\S+)/.exec(installed)?.[1], versionCode: /versionCode=(\d+)/.exec(installed)?.[1] };
   if (/android\.permission\.INTERNET/.test(installed)) throw new Error("the app holds the INTERNET permission");
-  if (report.previous) {
+  if (report.previous && !report.previous.retiredKey) {
     if (!(Number(report.installed.versionCode) >= report.previous.versionCode)) throw new Error(`version ${report.installed.versionCode} installed over ${report.previous.versionCode}`);
     step("installed over the APK released before (same signing key)", { from: report.previous.versionCode, to: Number(report.installed.versionCode) });
   }

@@ -36,6 +36,9 @@ const [major, minor, patch] = VERSION.split(".").map(Number);
 // Android-only updates of the same program version (the first 2.0.0 APK is versionCode 2000001, revision 1): each
 // raises the revision, so phones install it over the previous APK. Back to 1 with the next VERSION.
 export const ANDROID_REVISION = 1;
+// The first versionCode signed with the current key (android/signing-cert.sha256). The key of 1.8.5 to 2.0.0 was
+// lost, so 2.0.1 is signed with a new one: phones with an older APK uninstall it before installing this one.
+export const KEY_SINCE_VERSION_CODE = 2000101;
 export const VERSION_CODE = (major * 10000 + minor * 100 + patch) * 100 + ANDROID_REVISION;
 export const VERSION_NAME = ANDROID_REVISION > 1 ? `${VERSION}.${ANDROID_REVISION}` : VERSION;
 const ANDROID_JAR = process.env.ANDROID_JAR || "/usr/lib/android-sdk/platforms/android-23/android.jar";

@@ -219,6 +219,8 @@ Intel 芯片和 Apple 芯片（M1、M2、M3、M4……）用的是同一个文�
   ● 按返回键会回到桌面，再点图标回来，刚才的进度还在。
 
 【更新】安装新版本的 APK 会直接覆盖旧版本，不用先卸载。
+        例外：从 2.0.0 或更早的版本升级到 2.0.1 时，因为更换了签名密钥，
+        请先卸载旧版（长按图标 → 卸载），再安装 2.0.1。之后的版本又可以直接覆盖安装。
 【卸载】长按桌面图标 → 卸载（或 设置 → 应用 → PKUNMUN 排版 → 卸载）。
 
 
@@ -337,7 +339,7 @@ Intel 芯片和 Apple 芯片（M1、M2、M3、M4……）用的是同一个文�
     2.0.0 版的校验值：
       macOS  ：288eb3283b65a659a8c653d541c5d25ba09d1f4c77e31c869bba1eddb0096949
       Windows：dd017bc4ca08ebc4ff3674f1afcd408e0b2f7db44b020d02bedbcc2fe10afe11
-      Android：a7dc89b55027de816dbaa5e875f6808164eb317c868215ae4219356424ba16f0
+      Android：bb6ba4fd2bf82b5f791ae930673dd8c1123c410056ac32237132f8d111795d5d
 
 --------------------------------------------------------------
 下载页：https://github.com/lsyl71271-lgtm/munword-formatter/releases/latest
