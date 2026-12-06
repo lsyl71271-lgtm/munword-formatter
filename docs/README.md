@@ -23,7 +23,7 @@
 
 ## 版本说明（新 → 旧）
 
-[2.0.0](release-2.0.0.md) · [1.9.0](release-1.9.0.md) · [1.8.5](release-1.8.5.md)：下载页（GitHub Releases）上仍有这三个版本。
+[2.0.1](release-2.0.1.md) · [2.0.0](release-2.0.0.md) · [1.9.0](release-1.9.0.md) · [1.8.5](release-1.8.5.md)：下载页（GitHub Releases）上的版本。
 
 [1.6.3](release-1.6.3.md) 保留，因为学标版式规则（`shared/document-policy.json`）引用了其中的渲染测量摘要。
 

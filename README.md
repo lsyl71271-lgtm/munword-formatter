@@ -1,6 +1,6 @@
 # PKUNMUN 2026 文件自动排版系统（Munword）
 
-当前版本 **v2.0.0**。
+当前版本 **v2.0.1**。
 
 把内容已经写好、格式却乱七八糟的模联文件交给它，它会按《PKUNMUN2026 学术标准手册》把文件排成规范格式：字体字号、缩进行距、条款编号、国家名单和签字空行一次到位。**正文一个字都不改**，生成的 DOCX 仍能在 Word / WPS 里继续编辑。
 
@@ -87,7 +87,7 @@
 | [网页版承载力与稳定性](docs/website-capacity.md) | 网页版能扛多少人、慢在哪里、什么情况下会出问题 |
 | [架构导航](docs/architecture.md) · [统一界面决策](docs/adr-0001-shared-daily-interface.md) | 模块边界与执行步骤 |
 | [学标对照](docs/handbook-alignment.md) | 每条规则对应手册哪一页 |
-| [版本说明 v2.0.0](docs/release-2.0.0.md) | 当前版本的改动与核查记录（1.8.5、1.9.0 见 docs/） |
+| [版本说明 v2.0.1](docs/release-2.0.1.md) | 当前版本的改动与核查记录（2.0.0、1.9.0、1.8.5 见 docs/） |
 | [desktop/README.md](desktop/README.md) | 桌面安装包的构建、验收与签名 |
 | [android/README.md](android/README.md) | 安卓安装包的构建、兼容性、验收与签名 |
 
@@ -168,7 +168,7 @@ python3 -m venv .venv
 .venv/bin/python backend/cli.py /path/to/input.docx --type draft-resolution --output-dir output/diagnosis --diagnose-only
 ```
 
-- 源码发布包：`pnpm build:local-tools && .venv/bin/python scripts/package-release.py --desktop --output output/Munword-2.0.0-desktop-source.zip`。包内有校验清单和依赖许可证，不含 `.env`、部署配置、缓存或用户文档。
+- 源码发布包：`pnpm build:local-tools && .venv/bin/python scripts/package-release.py --desktop --output output/Munword-2.0.1-desktop-source.zip`。包内有校验清单和依赖许可证，不含 `.env`、部署配置、缓存或用户文档。
 - 可选视觉验收：`docker compose -f deploy/visual-qa.compose.yaml up -d` 启动只监听本机的 Gotenberg，再运行 `scripts/visual-qa.py`；需要 `backend/requirements-qa.txt` 和 Poppler。它只报告字号、斜体与像素差异，不代表学标要求已全部自动验收。
 
 **旧版本机服务**（桌面安装包出现之前的一键安装方式）已停止提供，安装入口已从仓库删除。已装旧版的，按 [从旧版本机服务换到桌面安装包](docs/migrate-from-local-service.md) 换装并删除旧版。
