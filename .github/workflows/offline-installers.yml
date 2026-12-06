@@ -7,7 +7,7 @@ name: PKUNMUN offline installers (DMG / EXE / APK)
 # - the EXE installs, launches, upgrades and uninstalls on Windows 7 32-bit / Windows 10 (Wine),
 #   Windows Server 2022 x64 and Windows 11 ARM, with the full flow in the installed Edge, Chrome, Firefox;
 # - the DMG verifies, its app passes Apple's codesign and runs natively on Apple silicon and Intel
-#   (macOS 14 and 15), with the full flow in the installed Safari, Chrome, Firefox; Safari also opens the
+#   (macOS 15, Apple silicon and Intel), with the full flow in the installed Safari, Chrome, Firefox; Safari also opens the
 #   app and the single-file page the way users do (LaunchServices), read back through Accessibility;
 # - the Android page passes all inputs in Chromium 69 to current (67 gets the update notice), and the APK runs on
 #   Android 5.0 to 15 emulators with each system's own WebView: saving to Download, the storage prompt, open with /
@@ -176,7 +176,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, macos-15, macos-15-intel]
+        os: [macos-15, macos-15-intel]   # GitHub retired the macos-14 runner (2026-12)
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:

@@ -28,7 +28,6 @@ GUIDE = "PKUNMUN2026-Install-Guide.txt"  # step-by-step install guide for end us
 NATIVE = {
     "acceptance-windows-2022": ("windows.json", "Windows Server 2022 x64"),
     "acceptance-windows-11-arm": ("windows.json", "Windows 11 ARM"),
-    "acceptance-macos-14": ("macos.json", "macOS 14 Apple 芯片"),
     "acceptance-macos-15": ("macos.json", "macOS 15 Apple 芯片"),
     "acceptance-macos-15-intel": ("macos.json", "macOS 15 Intel"),
 }

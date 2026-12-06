@@ -107,7 +107,7 @@ MUNWORD_TEST_SHELLS=/path/to/bash-3.2:/bin/zsh:/bin/bash node --test tests/deskt
 | 重建比对 | Ubuntu 24.04 | 从源码重建两个安装包，与 `SHA256SUMS.txt` 逐字节一致；Playwright Chromium 跑全部原稿；Chromium 98 必须看到说明，99 与 109（Win7 最后版本）必须完整跑通，成品与新版逐部件相同（`acceptance/browser-floor.mjs`） |
 | Wine | Ubuntu 24.04 | 32 位 Windows 7 与 64 位 Windows 10 前缀，31 项：静默安装、11 种浏览器组合、含空格/中文/#/% 的路径、卸载（`acceptance/wine/scenarios.sh`） |
 | Windows | Windows Server 2022 x64、Windows 11 ARM | 先装 1.8.4 再升级、快捷方式与卸载项、启动器真的拉起浏览器独立窗口且 URL 转义正确、系统自带的 Edge/Chrome/Firefox 跑全部原稿和模板、卸载（`acceptance/windows.py`） |
-| macOS | macOS 14 Apple 芯片、macOS 15 Apple 芯片、macOS 15 Intel | `hdiutil verify`；中文文件名；Apple `codesign --verify --deep --strict` 通过（即不会“已损坏”）；记录 Gatekeeper 在有无下载隔离属性时的判定；原生运行入口程序；通过 LaunchServices 真实打开；Chrome/Firefox 跑全部原稿和模板，再跑复制到桌面的单文件页面；Safari 跑全部原稿和模板（见下）；Safari 像用户那样从访达打开程序、磁盘映像里的网页和复制到桌面的网页，并通过辅助功能读取 Safari 实际显示的内容（`acceptance/macos.py`） |
+| macOS | macOS 15 Apple 芯片、macOS 15 Intel（GitHub 已于 2026 年 12 月停用 macOS 14 运行环境） | `hdiutil verify`；中文文件名；Apple `codesign --verify --deep --strict` 通过（即不会“已损坏”）；记录 Gatekeeper 在有无下载隔离属性时的判定；原生运行入口程序；通过 LaunchServices 真实打开；Chrome/Firefox 跑全部原稿和模板，再跑复制到桌面的单文件页面；Safari 跑全部原稿和模板（见下）；Safari 像用户那样从访达打开程序、磁盘映像里的网页和复制到桌面的网页，并通过辅助功能读取 Safari 实际显示的内容（`acceptance/macos.py`） |
 
 浏览器全流程由 `acceptance/browser_flow.py`（Selenium）驱动机器上真实安装的浏览器，不是测试工具自带的浏览器。各浏览器的文件选择框无法统一自动化，所以原稿通过 DataTransfer 交给页面，成品从下载链接背后的 Blob 读回。
 

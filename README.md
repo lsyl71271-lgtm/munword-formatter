@@ -47,7 +47,7 @@
   - Windows SmartScreen：点「更多信息 → 仍要运行」。
 - **可验证**：校验值见 [downloads/SHA256SUMS.txt](downloads/SHA256SUMS.txt)。
   - 安装包可以用 `pnpm build:desktop` 从源码逐字节复现；
-  - 每次相关改动后，[`offline-installers`](.github/workflows/offline-installers.yml) 工作流都会从源码重建并比对，再在真实系统上安装、打开、跑完全部样例、升级、卸载：Windows Server 2022 x64、Windows 11 ARM、macOS 14 / 15（Apple 芯片）、macOS 15（Intel），Wine 里的 32 位 Windows 7，以及旧版 Chromium 98 / 99 / 109。
+  - 每次相关改动后，[`offline-installers`](.github/workflows/offline-installers.yml) 工作流都会从源码重建并比对，再在真实系统上安装、打开、跑完全部样例、升级、卸载：Windows Server 2022 x64、Windows 11 ARM、macOS 15（Apple 芯片和 Intel），Wine 里的 32 位 Windows 7，以及旧版 Chromium 98 / 99 / 109。
 - 构建方法、验收范围和签名方式见 [desktop/README.md](desktop/README.md)。
 
 ## 下载安卓版
