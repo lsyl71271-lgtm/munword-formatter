@@ -301,9 +301,13 @@ function shareUri(name) {
   if (sdk >= 30) return `file://${deviceFile(name)}`;
   throw new Error(`${name} is not in MediaStore downloads`);
 }
+// As apps hand files over: a content URI comes with a read grant (Files, WeChat and the share sheet all add one).
+// Without it the app could read only rows it owns, and Android 11+ refuses even those right after a reinstall
+// (the 2.0.1 key change uninstalls the previous release first): "has no access to content://media/...".
 function sendIntent(action, uri) {
+  const grant = uri.startsWith("content://") ? "--grant-read-uri-permission " : "";
   const target = action === "VIEW" ? `-a android.intent.action.VIEW -d ${quote(uri)} -t ${DOCX}` : `-a android.intent.action.SEND -t ${DOCX} --eu android.intent.extra.STREAM ${quote(uri)}`;
-  shell(`am start -W ${target} -n ${ACTIVITY}`);
+  shell(`am start -W ${grant}${target} -n ${ACTIVITY}`);
 }
 
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
