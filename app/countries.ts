@@ -11,7 +11,9 @@ export type CountryLanguage = "zh" | "en";
 export type CountryStatus = "resolved" | "ambiguous" | "historical" | "entity" | "unknown";
 export type CountryResolution = { input: string; display: string; id: string | null; status: CountryStatus; sortName: string; changed: boolean };
 export const COUNTRY_DATA_DATE = data.checked_on;
-const nameKey = (value: string) => normalizeCountryWhitespace(value.normalize("NFKC").replace(/[’‘]/g, "'")).toLowerCase();
+// "&" reads as "and" and an initial "St"/"St." as "Saint" ("St. Lucia", "Trinidad & Tobago").
+const nameKey = (value: string) => normalizeCountryWhitespace(value.normalize("NFKC").replace(/[’‘]/g, "'")).toLowerCase()
+  .replace(/\s*&\s*/g, " and ").replace(/(^| )st(?:\. ?| )(?=[a-z])/g, "$1saint ");
 const index = new Map<string, typeof data.records>();
 for (const record of data.records) for (const name of [...Object.values(record.formal), ...Object.values(record.source_formal), ...Object.values(record.short), ...record.aliases]) {
   const key = nameKey(name), existing = index.get(key) || [];
@@ -22,9 +24,24 @@ for (const [category, names] of [["ambiguous", data.policy.ambiguous], ["histori
   for (const name of names) review.set(nameKey(name), category);
 }
 
+// Observer states (Holy See, State of Palestine) take their formal names like
+// member states; specialized-agency members and other entities stay as typed.
+const EXPANDED_KINDS = new Set(["member-state", "observer-state"]);
+
+/** The table key a name is known by: the whole name, else without the list's
+ * closing punctuation ("中国。"), else without an initial English "the". */
+function lookupKey(input: string): string {
+  const key = nameKey(input);
+  if (index.has(key) || review.has(key)) return key;
+  const bare = key.replace(/[。．.，,；;、：:]+$/u, "").replace(/ +$/, "");
+  if (bare && (index.has(bare) || review.has(bare))) return bare;
+  const noArticle = bare.replace(/^the /, "");
+  return noArticle !== bare && (index.has(noArticle) || review.has(noArticle)) ? noArticle : key;
+}
+
 export function resolveCountry(input: string, language: CountryLanguage): CountryResolution {
-  const key = nameKey(input), matches = index.get(key) || [];
-  const status = review.get(key) || (matches.length > 1 ? "ambiguous" : matches.length === 0 ? "unknown" : matches[0].kind === "member-state" ? "resolved" : "entity");
+  const key = lookupKey(input), matches = index.get(key) || [];
+  const status = review.get(key) || (matches.length > 1 ? "ambiguous" : matches.length === 0 ? "unknown" : EXPANDED_KINDS.has(matches[0].kind) ? "resolved" : "entity");
   const record = status === "resolved" ? matches[0] : null;
   // Supplied full forms, including UNTERM's grammatical English article,
   // stay unchanged. Aliases use the full field form without that article.
@@ -81,11 +98,24 @@ export function countryWarnings(values: string[], language: CountryLanguage): st
     .map(item => `“${item.input}”属于${reasons[item.status as keyof typeof reasons]}；已保留原输入，请在第 03 步人工确认。`))];
 }
 
+const known = (value: string) => { const key = lookupKey(value); return index.has(key) || review.has(key); };
+
+/** A field value as country names: list punctuation separates them; a part that
+ * is not a known name but whose space-separated words all are ("巴勒斯坦 中国")
+ * is split at the spaces too.  Unknown text is never split into words. */
 export function splitCountryNames(value: string): string[] {
   if (!trimCountry(value)) return [];
-  if (index.has(nameKey(value)) || review.has(nameKey(value))) return [trimCountry(value)];
-  return splitCountryList(value);
+  if (known(value)) return [trimCountry(value)];
+  return splitCountryList(value).flatMap(part => {
+    if (known(part)) return [part];
+    const words = normalizeCountryWhitespace(part).split(" ");
+    return words.length > 1 && words.every(known) ? words : [part];
+  });
 }
+
+/** Whether this whole name is a state's name in the table (organizations and
+ * other review-only terms are not), e.g. a wrapped line of a country list. */
+export const isTableCountry = (value: string) => Boolean(trimCountry(value)) && index.has(lookupKey(value));
 
 /** Parse ONLY known country-field labels, not arbitrary text before a colon. */
 export function countryFieldValue(text: string): string | null {

@@ -23,7 +23,10 @@ _LONGEST_PHRASE = max(map(len, _PHRASES))
 
 
 def _name_key(value: str) -> str:
-    return normalize_country(unicodedata.normalize("NFKC", value).replace("’", "'").replace("‘", "'")).lower()
+    # "&" reads as "and" and an initial "St"/"St." as "Saint" ("St. Lucia", "Trinidad & Tobago").
+    key = normalize_country(unicodedata.normalize("NFKC", value).replace("’", "'").replace("‘", "'")).lower()
+    key = re.sub(r"\s*&\s*", " and ", key)
+    return re.sub(r"(^| )st(?:\. ?| )(?=[a-z])", r"\1saint ", key)
 
 
 _INDEX: dict = {}
@@ -36,9 +39,34 @@ _REVIEW = {_name_key(name): status for category, status in (("ambiguous", "ambig
            for name in COUNTRY_DATA["policy"][category]}
 
 
+# Observer states (Holy See, State of Palestine) take their formal names like
+# member states; specialized-agency members and other entities stay as typed.
+_EXPANDED_KINDS = {"member-state", "observer-state"}
+
+
+def _lookup_key(value: str) -> str:
+    """The table key a name is known by: the whole name, else without the
+    list's closing punctuation ("中国。"), else without an initial English "the"."""
+
+    key = _name_key(value)
+    if key in _INDEX or key in _REVIEW:
+        return key
+    bare = re.sub(r"[。．.，,；;、：:]+$", "", key).rstrip(" ")
+    if bare and (bare in _INDEX or bare in _REVIEW):
+        return bare
+    no_article = re.sub(r"^the ", "", bare)
+    return no_article if no_article != bare and (no_article in _INDEX or no_article in _REVIEW) else key
+
+
+def _known(value: str) -> bool:
+    key = _lookup_key(value)
+    return key in _INDEX or key in _REVIEW
+
+
 def resolve_country(value: str, language: str) -> dict:
-    matches = _INDEX.get(_name_key(value), [])
-    status = _REVIEW.get(_name_key(value)) or ("ambiguous" if len(matches) > 1 else "unknown" if not matches else "resolved" if matches[0]["kind"] == "member-state" else "entity")
+    key = _lookup_key(value)
+    matches = _INDEX.get(key, [])
+    status = _REVIEW.get(key) or ("ambiguous" if len(matches) > 1 else "unknown" if not matches else "resolved" if matches[0]["kind"] in _EXPANDED_KINDS else "entity")
     record = matches[0] if status == "resolved" else None
     display = value if not record or value in (record["formal"][language], record["source_formal"][language]) else record["formal"][language]
     return {"input": value, "display": display, "id": record["id"] if record else None, "status": status,
@@ -98,11 +126,26 @@ def country_warnings(values: list[str], language: str) -> list[str]:
 
 
 def split_country_names(value: str) -> list[str]:
+    """A field value as country names: list punctuation separates them; a part
+    that is not a known name but whose space-separated words all are
+    ("巴勒斯坦 中国") is split at the spaces too.  Unknown text is never split."""
+
     if not trim_country(value):
         return []
-    if _name_key(value) in _INDEX or _name_key(value) in _REVIEW:
+    if _known(value):
         return [trim_country(value)]
-    return split_country_list(value)
+    names: list[str] = []
+    for part in split_country_list(value):
+        words = normalize_country_whitespace(part).split(" ")
+        names.extend(words if not _known(part) and len(words) > 1 and all(map(_known, words)) else [part])
+    return names
+
+
+def is_table_country(value: str) -> bool:
+    """Whether this whole name is a state's name in the table (organizations and
+    other review-only terms are not), e.g. a wrapped line of a country list."""
+
+    return bool(trim_country(value)) and _lookup_key(value) in _INDEX
 
 
 def country_field_value(text: str) -> str | None:

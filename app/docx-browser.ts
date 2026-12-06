@@ -5,7 +5,7 @@ import { isPlainField } from "./field-policy.ts";
 import type { Edit } from "./content-guard.ts";
 import policyData from "../shared/document-policy.json" with { type: "json" };
 import regionNames from "../shared/region-names-en.json" with { type: "json" };
-import { COUNTRY_DATA_DATE, countryWarnings, planCountries, resolveCountry, splitCountryNames } from "./countries.ts";
+import { COUNTRY_DATA_DATE, countryWarnings, isTableCountry, planCountries, resolveCountry, splitCountryNames } from "./countries.ts";
 import { InvalidRequestError, validateReview } from "./request-validation.ts";
 import { applyNativeRules, markerOf, markerText, nativeFamily, nativeLevel, nativeRangeReason, planHierarchy, numberingProfile, validMarkerChange, sequenceIssues } from "./numbering.ts";
 import type { NativeRule, NumberedItem, NumberingType } from "./numbering.ts";
@@ -272,10 +272,12 @@ function splitCountries(value: string) {
 function looksLikeCountryContinuation(text: string) {
   if (/[：:。！？!?；;\d]/.test(text) || text.trimEnd().endsWith(".")) return false;
   const values = splitCountries(text.replace(/[、，,\s]+$/, ""));
-  return Boolean(values.length) && values.every((value) => /[\u3400-\u9fff]/.test(value)
+  // A state's name in the table ("尼日利亚") continues the list; otherwise only a
+  // formal-looking name does, so prose after the field ends it.
+  return Boolean(values.length) && values.every((value) => isTableCountry(value) || (/[\u3400-\u9fff]/.test(value)
     ? value.length <= 24 && ["国", "联邦", "联盟", "教廷"].some((ending) => value.endsWith(ending))
     : value.length <= 80 && (ENGLISH_REGIONS.has(value.replace(/^The\s+/i," ").trim().toLowerCase())
-      || /^(?:The\s+)?(?:.*?\b(?:Republic|Kingdom|Federation|States?|Emirates)\b.*)$/i.test(value)));
+      || /^(?:The\s+)?(?:.*?\b(?:Republic|Kingdom|Federation|States?|Emirates)\b.*)$/i.test(value))));
 }
 
 function field(text: string, key: MetadataKey): string {

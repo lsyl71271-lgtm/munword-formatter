@@ -479,7 +479,12 @@ class DocxParser:
             return False
         endings = ("国", "联邦", "联盟", "教廷")
 
+        from .countries import is_table_country
+
         def country(value: str) -> bool:
+            # A state's name in the table ("尼日利亚") continues the list.
+            if is_table_country(value):
+                return True
             # The same test as the browser engine's looksLikeCountryContinuation:
             # an English line must be a known region or a formal state name, so
             # a subject line ("The Executive Council,") ends the list.

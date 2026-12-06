@@ -10,7 +10,7 @@ from docx.oxml.ns import qn
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
-from app.countries import COUNTRY_DATA, plan_countries, resolve_country, country_warnings
+from app.countries import split_country_names, COUNTRY_DATA, plan_countries, resolve_country, country_warnings
 from app import content_guard
 from app.pipelines import PIPELINES
 
@@ -93,9 +93,29 @@ class CountryTests(unittest.TestCase):
         self.assertEqual(plan["values"], ["大韩民国", "美利坚合众国", "日本国", "中华人民共和国"])
         self.assertEqual(plan["removedDuplicates"], 3)
         self.assertEqual(plan_countries(plan["values"], "zh")["values"], plan["values"])
-        for value in ("刚果", "Korea", "苏联", "未知共和国", "中国与美国", "联合国", "巴勒斯坦"):
+        for value in ("刚果", "Korea", "苏联", "未知共和国", "中国与美国", "联合国", "纽埃", "马其顿"):
             self.assertEqual(resolve_country(value, "zh")["display"], value)
             self.assertTrue(country_warnings([value], "zh"))
+
+    def test_common_short_names_observer_states_and_variants(self):
+        for value, display in (("中非", "中非共和国"), ("多米尼加", "多米尼加共和国"), ("多米尼克", "多米尼克国"),
+                               ("尼日利亚", "尼日利亚联邦共和国"), ("巴勒斯坦", "巴勒斯坦国"), ("教廷", "罗马教廷"), ("中国。", "中华人民共和国")):
+            self.assertEqual(resolve_country(value, "zh")["display"], display)
+            self.assertFalse(country_warnings([value], "zh"))
+        for value, display in (("Palestine", "State of Palestine"), ("the Gambia", "Republic of the Gambia"), ("St. Lucia", "Saint Lucia"),
+                               ("Trinidad & Tobago", "Republic of Trinidad and Tobago"), ("Ivory Coast", "Republic of Côte d'Ivoire")):
+            self.assertEqual(resolve_country(value, "en")["display"], display)
+        self.assertEqual(split_country_names("巴勒斯坦 中国"), ["巴勒斯坦", "中国"])
+        self.assertEqual(split_country_names("新 西兰"), ["新 西兰"])
+
+    def test_wrapped_country_list_expands_every_name(self):
+        content = source(["决议草案", "委员会：联合国大会", "议题：合作", "起草国：中国、法国、", "尼日利亚、多米尼加", "附议国：巴勒斯坦 中非。",
+                          "联合国大会，", "回顾相关决议，", "第一条 呼吁各国采取行动。"])
+        result, texts = process(content, kind="draft-resolution")
+        joined = "\n".join(texts)
+        for name in ("中华人民共和国", "法兰西共和国", "尼日利亚联邦共和国", "多米尼加共和国", "巴勒斯坦国", "中非共和国"):
+            self.assertIn(name, joined)
+        self.assertNotIn("尼日利亚、多米尼加", texts)
 
     def test_field_scope_manual_entrance_and_idempotence(self):
         content = source(["立场文件", "委员会：联合国大会", "议题：合作", "代表国家：中国", "代表：中国", "中国支持韩国。引文：中国与美国。", "国家：中国不是可替换的正文标签。"])
