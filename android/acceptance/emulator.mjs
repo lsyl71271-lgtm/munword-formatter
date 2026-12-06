@@ -28,6 +28,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { unzipSync } from "fflate";
 import { Cdp, PAGE_STATE } from "./cdp.mjs";
+import { KEY_SINCE_VERSION_CODE } from "../build-apk.mjs";
 
 const [apk, reference, out] = process.argv.slice(2).map((p) => path.resolve(p));
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
@@ -300,9 +301,13 @@ function shareUri(name) {
   if (sdk >= 30) return `file://${deviceFile(name)}`;
   throw new Error(`${name} is not in MediaStore downloads`);
 }
+// As apps hand files over: a content URI comes with a read grant (Files, WeChat and the share sheet all add one).
+// Without it the app could read only rows it owns, and Android 11+ refuses even those right after a reinstall
+// (the 2.0.1 key change uninstalls the previous release first): "has no access to content://media/...".
 function sendIntent(action, uri) {
+  const grant = uri.startsWith("content://") ? "--grant-read-uri-permission " : "";
   const target = action === "VIEW" ? `-a android.intent.action.VIEW -d ${quote(uri)} -t ${DOCX}` : `-a android.intent.action.SEND -t ${DOCX} --eu android.intent.extra.STREAM ${quote(uri)}`;
-  shell(`am start -W ${target} -n ${ACTIVITY}`);
+  shell(`am start -W ${grant}${target} -n ${ACTIVITY}`);
 }
 
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -638,12 +643,18 @@ async function main() {
   if (PREVIOUS_APK && existsSync(PREVIOUS_APK)) {
     adb(["install", PREVIOUS_APK]);
     report.previous = { versionCode: Number(/versionCode=(\d+)/.exec(shell(`dumpsys package ${PACKAGE}`))?.[1]) };
+    // Signed with the retired key: Android refuses the update, so users uninstall it first, as here.
+    if (report.previous.versionCode < KEY_SINCE_VERSION_CODE) {
+      adb(["uninstall", PACKAGE]);
+      report.previous.retiredKey = true;
+      step("the APK released before is signed with the retired key: uninstalled first, as users must", { from: report.previous.versionCode, keySince: KEY_SINCE_VERSION_CODE });
+    }
   }
   adb(["install", "-r", apk]);
   const installed = shell(`dumpsys package ${PACKAGE}`);
   report.installed = { versionName: /versionName=(\S+)/.exec(installed)?.[1], versionCode: /versionCode=(\d+)/.exec(installed)?.[1] };
   if (/android\.permission\.INTERNET/.test(installed)) throw new Error("the app holds the INTERNET permission");
-  if (report.previous) {
+  if (report.previous && !report.previous.retiredKey) {
     if (!(Number(report.installed.versionCode) >= report.previous.versionCode)) throw new Error(`version ${report.installed.versionCode} installed over ${report.previous.versionCode}`);
     step("installed over the APK released before (same signing key)", { from: report.previous.versionCode, to: Number(report.installed.versionCode) });
   }

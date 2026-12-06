@@ -1,6 +1,6 @@
 # PKUNMUN 2026 文件自动排版系统 · 实现与需求规格
 
-> - 版本基线：v2.0.0（`VERSION`），安装包发布在 tag `v2.0.0`。
+> - 版本基线：v2.0.1（`VERSION`），安装包发布在 tag `v2.0.1`。
 > - 读者：要维护、审查或从零复原本程序的程序员与 AI。
 > - 目标：只读本文就能理解每一处逻辑为什么存在、怎样实现、界面长什么样、本机应用怎样打包，并能写出行为一致的程序。
 
@@ -2357,7 +2357,7 @@ APK 约 0.4 MB：包名 `org.pkunmun.formatter2026`，桌面名称「PKUNMUN 排
 7. 有密钥（`MUNWORD_ANDROID_KEYSTORE`、`…_KEYSTORE_PASSWORD`、`…_KEY_ALIAS`，可选 `…_KEY_PASSWORD`）时 `apksigner sign --min-sdk-version 21`，v1 + v2 + v3；`apksigner verify --print-certs` 必须三种方案都通过，证书 SHA-256 必须等于 `android/signing-cert.sha256`。
 8. `--publish`：复制到 `downloads/`，`SHA256SUMS.txt` 只替换 APK 一行（其余行保留，按文件名排序；`desktop/build-desktop.mjs --publish` 同样只替换自己的两行）。
 
-签名密钥（PKCS12，RSA 3072，SHA256withRSA，有效期 100 年，别名 `munword`）不进仓库。之后的版本必须用同一把密钥签名，用户才能覆盖安装。
+签名密钥（PKCS12，RSA 3072，SHA256withRSA，有效期 100 年，别名 `munword`）不进仓库。之后的版本必须用同一把密钥签名，用户才能覆盖安装。1.8.5–2.0.0 的密钥已丢失，2.0.1 起换用新密钥（`KEY_SINCE_VERSION_CODE` = 2000101）：装着旧版的手机先卸载再安装，模拟器验收遇到旧密钥签名的上一次发布也先卸载。
 
 ### 20.6 验收
 

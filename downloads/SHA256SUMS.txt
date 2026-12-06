@@ -1,4 +1,4 @@
-# PKUNMUN 2026 文件排版系统 2.0.0 — offline installers
-a7dc89b55027de816dbaa5e875f6808164eb317c868215ae4219356424ba16f0  PKUNMUN2026-Formatter-Android.apk
-48d8c645ad22f400d0760c5b6ce7f16b581789c7fb4696bbef83cc161ff64527  PKUNMUN2026-Formatter-Windows-Setup.exe
-9ed22563a6fc56a604d82ca5c1c840223026014fa0df10feb94bf0bd61ffa6d1  PKUNMUN2026-Formatter-macOS.dmg
+# PKUNMUN 2026 文件排版系统 2.0.1 — offline installers
+bb6ba4fd2bf82b5f791ae930673dd8c1123c410056ac32237132f8d111795d5d  PKUNMUN2026-Formatter-Android.apk
+dd017bc4ca08ebc4ff3674f1afcd408e0b2f7db44b020d02bedbcc2fe10afe11  PKUNMUN2026-Formatter-Windows-Setup.exe
+288eb3283b65a659a8c653d541c5d25ba09d1f4c77e31c869bba1eddb0096949  PKUNMUN2026-Formatter-macOS.dmg
