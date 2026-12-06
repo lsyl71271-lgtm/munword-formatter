@@ -52,7 +52,7 @@ Auth (`app/chatgpt-auth.ts`), D1/Drizzle (`db/`, `drizzle/`) and the image worke
 - Legacy sample scripts, installer metadata and platform-specific service behavior.
 - Difference between tests of document integrity, tests of formatting structure, and real rendered-document comparison.
 - Public deployment boundaries: local backend is not a production authenticated service.
-- A dated country snapshot is not a live guarantee. Unknown/ambiguous/historical/observer input still needs human review.
+- A dated country snapshot is not a live guarantee. Unknown/ambiguous/historical/organization and specialized-agency-member input still needs human review; observer states expand like member states.
 - Main-thread browser processing and platform/font rendering remain separate future work; do not replace the formatter/introduce a Worker or new framework without resource, UI and rendering baselines.
 
 Field separators and Unicode country whitespace are shared in `field-edit-policy.json`; offline build provenance is verified against `local-build-policy.json`. `numbering-profiles.json` defines all six type-specific profiles and scope boundaries; `dr-numbering-policy.json` supplies the DR alphabets and bilingual base notation. `app/numbering.ts` and `backend/app/numbering.py` resolve parent/child evidence before punctuation and check ordinal continuity. Manual-marker edits and per-list-instance native overrides are independently checked by the content guard. Ambiguous ranks preserve their markers and associated parent colons, with review warnings. Sections, reference lists and amendments' quoted/inserted target clauses are not blindly rewritten. Source lint and structural regression results do not prove identical Word/WPS pagination.

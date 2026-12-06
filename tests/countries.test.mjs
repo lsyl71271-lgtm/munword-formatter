@@ -47,9 +47,42 @@ test("whole-name resolution, language selection, formal forms and safe ambiguity
     assert.notEqual(resolveCountry(value,"zh").status,"resolved");
     assert.equal(resolveCountry(value,"zh").display,value); assert.ok(countryWarnings([value],"zh").length);
   }
-  for (const value of ["巴勒斯坦","罗马教廷","欧盟","联合国"]) assert.equal(resolveCountry(value,"zh").status,"entity");
+  for (const value of ["库克群岛","纽埃","欧盟","联合国"]) assert.equal(resolveCountry(value,"zh").status,"entity");
   assert.equal(resolveCountry("韩国","zh").display,"大韩民国");
   assert.equal(resolveCountry("刚果（金）","zh").display,"刚果民主共和国");
+});
+
+test("common short names, observer states and spelling variants expand; look-alikes stay distinct", () => {
+  const zh = { "中非":"中非共和国", "多米尼加":"多米尼加共和国", "多米尼克":"多米尼克国", "尼日利亚":"尼日利亚联邦共和国", "尼日尔":"尼日尔共和国",
+    "巴勒斯坦":"巴勒斯坦国", "教廷":"罗马教廷", "刚果金":"刚果民主共和国", "刚果布":"刚果共和国", "孟加拉":"孟加拉人民共和国",
+    "吉尔吉斯":"吉尔吉斯共和国", "巴新":"巴布亚新几内亚独立国", "埃斯瓦蒂尼":"斯威士兰王国", "中国。":"中华人民共和国" };
+  for (const [input, display] of Object.entries(zh)) assert.equal(resolveCountry(input,"zh").display,display,input);
+  const en = { "Palestine":"State of Palestine", "Holy See":"Holy See", "the Gambia":"Republic of the Gambia", "St. Lucia":"Saint Lucia",
+    "St Kitts & Nevis":"Saint Kitts and Nevis", "Trinidad & Tobago":"Republic of Trinidad and Tobago", "Cote d'Ivoire":"Republic of Côte d'Ivoire",
+    "Ivory Coast":"Republic of Côte d'Ivoire", "Cape Verde":"Republic of Cabo Verde", "East Timor":"Democratic Republic of Timor-Leste",
+    "DRC":"Democratic Republic of the Congo", "Turkiye":"Republic of Türkiye", "Nigeria":"Federal Republic of Nigeria", "Niger":"Republic of the Niger",
+    "Dominica":"Commonwealth of Dominica", "Dominican Republic":"Dominican Republic", "Central African Republic":"Central African Republic" };
+  for (const [input, display] of Object.entries(en)) assert.equal(resolveCountry(input,"en").display,display,input);
+  for (const value of ["马其顿","Macedonia","刚果","Stanley"]) assert.notEqual(resolveCountry(value,"en").status,"resolved",value);
+  assert.equal(resolveCountry("巴勒斯坦","en").id,"UN-M49-275");
+  assert.deepEqual(planCountries(["巴勒斯坦","State of Palestine","巴勒斯坦国"],"zh").values,["巴勒斯坦国"]);
+});
+
+test("country lists: wrapped lines, spaces between known names, closing punctuation", async () => {
+  const header = ["决议草案","委员会：联合国大会","议题：合作","起草国：中国、法国、","尼日利亚、多米尼加","附议国：巴勒斯坦 中非。","联合国大会，","回顾相关决议，","第一条 呼吁各国采取行动。"];
+  const input = archive(header.map(line).join(""));
+  const model = parseDocxInBrowser(input,"draft-resolution");
+  assert.deepEqual(model.sponsors,["中国","法国","尼日利亚","多米尼加"]);
+  assert.deepEqual(model.signatories,["巴勒斯坦","中非。"]);
+  const { texts, result } = await formatted(input,"draft-resolution");
+  const joined = texts.join("\n");
+  for (const name of ["中华人民共和国","法兰西共和国","尼日利亚联邦共和国","多米尼加共和国","巴勒斯坦国","中非共和国"]) assert.ok(joined.includes(name),name);
+  assert.ok(!texts.includes("尼日利亚、多米尼加"));
+  assert.ok(!result.validations.some(item => item.code === "country-review"));
+  // Prose after a list still ends it, and unknown text is never split at spaces.
+  const prose = archive(["决议草案","起草国：中国","尼日利亚的代表团支持本草案","附议国：新 西兰","联合国大会，","第一条 呼吁。"].map(line).join(""));
+  const parsed = parseDocxInBrowser(prose,"draft-resolution");
+  assert.deepEqual(parsed.sponsors,["中国"]); assert.deepEqual(parsed.signatories,["新 西兰"]);
 });
 
 test("country identity deduplicates and sorts independently of alias spelling; idempotent", () => {

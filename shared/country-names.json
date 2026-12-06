@@ -15,7 +15,7 @@
     "match": "whole-name-nfkc-case-insensitive",
     "english_article": "omit initial grammatical 'the' in expanded field names; preserve supplied official forms",
     "sort": "formal sort_name, Chinese pinyin / English alphabetical; independent of displayed spelling",
-    "entities": "preserve and request manual confirmation, never silently treat as member states",
+    "entities": "observer states (Holy See, State of Palestine) expand to their UNTERM formal names like member states; specialized-agency members, organizations and other entities are preserved and need manual confirmation",
     "ambiguous": [
       "刚果",
       "Congo",
@@ -28,7 +28,9 @@
       "朝鲜半岛",
       "朝鲜半岛国家",
       "高丽",
-      "科里亚"
+      "科里亚",
+      "马其顿",
+      "Macedonia"
     ],
     "historical": [
       "苏联",
@@ -362,7 +364,7 @@
         "zh": "孟加拉人民共和国",
         "en": "People's Republic of Bangladesh"
       },
-      "aliases": [],
+      "aliases": ["孟加拉"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -661,7 +663,7 @@
         "zh": "缅甸联邦共和国",
         "en": "Republic of the Union of Myanmar"
       },
-      "aliases": [],
+      "aliases": ["Burma"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -799,7 +801,7 @@
         "zh": "佛得角共和国",
         "en": "Republic of Cabo Verde"
       },
-      "aliases": [],
+      "aliases": ["Cape Verde"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -822,7 +824,7 @@
         "zh": "中非共和国",
         "en": "Central African Republic"
       },
-      "aliases": [],
+      "aliases": ["中非","CAR"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -983,7 +985,7 @@
         "zh": "刚果共和国",
         "en": "Republic of the Congo"
       },
-      "aliases": ["刚果（布）","刚果(布)","Congo-Brazzaville"],
+      "aliases": ["刚果（布）","刚果(布)","Congo-Brazzaville","刚果布","Republic of Congo"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -1006,7 +1008,7 @@
         "zh": "刚果民主共和国",
         "en": "Democratic Republic of the Congo"
       },
-      "aliases": ["刚果（金）","刚果(金)","DR Congo","Congo-Kinshasa"],
+      "aliases": ["刚果（金）","刚果(金)","DR Congo","Congo-Kinshasa","刚果金","民主刚果","DRC","Democratic Republic of Congo","Congo (Democratic Republic of the)"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -1236,7 +1238,7 @@
         "zh": "多米尼加共和国",
         "en": "Dominican Republic"
       },
-      "aliases": [],
+      "aliases": ["多米尼加"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -1535,7 +1537,7 @@
         "zh": "冈比亚共和国",
         "en": "Republic of the Gambia"
       },
-      "aliases": [],
+      "aliases": ["The Gambia"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -2041,7 +2043,7 @@
         "zh": "科特迪瓦共和国",
         "en": "Republic of Côte d'Ivoire"
       },
-      "aliases": [],
+      "aliases": ["Cote d'Ivoire","Ivory Coast","象牙海岸"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -2179,7 +2181,7 @@
         "zh": "朝鲜民主主义人民共和国",
         "en": "Democratic People's Republic of Korea"
       },
-      "aliases": ["朝鲜","North Korea","DPRK"],
+      "aliases": ["朝鲜","North Korea","DPRK","北韩","DPR Korea"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -2202,7 +2204,7 @@
         "zh": "大韩民国",
         "en": "Republic of Korea"
       },
-      "aliases": ["韩国","South Korea","ROK"],
+      "aliases": ["韩国","South Korea","ROK","南韩"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -2248,7 +2250,7 @@
         "zh": "吉尔吉斯共和国",
         "en": "Kyrgyz Republic"
       },
-      "aliases": [],
+      "aliases": ["吉尔吉斯"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -2271,7 +2273,7 @@
         "zh": "老挝人民民主共和国",
         "en": "Lao People's Democratic Republic"
       },
-      "aliases": ["老挝","Laos"],
+      "aliases": ["老挝","Laos","Lao PDR"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -3214,7 +3216,7 @@
         "zh": "巴布亚新几内亚独立国",
         "en": "Independent State of Papua New Guinea"
       },
-      "aliases": [],
+      "aliases": ["巴新","PNG"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -3375,7 +3377,7 @@
         "zh": "东帝汶民主共和国",
         "en": "Democratic Republic of Timor-Leste"
       },
-      "aliases": [],
+      "aliases": ["East Timor"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -3582,7 +3584,7 @@
         "zh": "圣多美和普林西比民主共和国",
         "en": "Democratic Republic of Sao Tome and Principe"
       },
-      "aliases": [],
+      "aliases": ["São Tomé and Príncipe"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -3973,7 +3975,7 @@
         "zh": "斯威士兰王国",
         "en": "Kingdom of Eswatini"
       },
-      "aliases": [],
+      "aliases": ["埃斯瓦蒂尼","Swaziland"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
@@ -4226,7 +4228,7 @@
         "zh": "土耳其共和国",
         "en": "Republic of Türkiye"
       },
-      "aliases": ["Turkey"],
+      "aliases": ["Turkey","Turkiye"],
       "source": "https://unterm.un.org/unterm2/en/country",
       "checked_on": "2026-10-05"
     },
